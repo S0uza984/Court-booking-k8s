@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import type { ResultSetHeader } from "mysql2";
 import { pool } from "@/lib/db";
 import { criarSessao } from "@/lib/sessao";
+import { validarCadastro } from "@/lib/validacao";
 
 const CUSTO_BCRYPT = 12;
 
@@ -14,32 +15,17 @@ export async function POST(requisicao: Request) {
     return NextResponse.json({ erro: "Requisicao invalida." }, { status: 400 });
   }
 
-  const { nome, email, telefone, senha } = (corpo ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const erroValidacao = validarCadastro(corpo);
+  if (erroValidacao) {
+    return NextResponse.json({ erro: erroValidacao }, { status: 400 });
+  }
 
-  // Validacao no servidor. A do formulario existe para dar retorno rapido ao
-  // usuario, mas nao vale nada como protecao: qualquer um chama esta rota
-  // diretamente.
-  if (typeof nome !== "string" || nome.trim().length < 3) {
-    return NextResponse.json(
-      { erro: "Informe o nome completo." },
-      { status: 400 },
-    );
-  }
-  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ erro: "E-mail invalido." }, { status: 400 });
-  }
-  if (typeof senha !== "string" || senha.length < 8) {
-    return NextResponse.json(
-      { erro: "A senha precisa ter ao menos 8 caracteres." },
-      { status: 400 },
-    );
-  }
-  if (telefone !== undefined && typeof telefone !== "string") {
-    return NextResponse.json({ erro: "Telefone invalido." }, { status: 400 });
-  }
+  const { nome, email, telefone, senha } = corpo as {
+    nome: string;
+    email: string;
+    telefone?: string;
+    senha: string;
+  };
 
   const senhaHash = await bcrypt.hash(senha, CUSTO_BCRYPT);
 
