@@ -1,0 +1,14 @@
+# Configuracoes do site que NAO sao segredo. As senhas ficam no Secret
+# app-secrets; o Deployment junta os dois como variaveis de ambiente.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: court-booking
+data:
+  # Nome do Service do MySQL: o DNS do cluster resolve para o IP dele.
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  # O site e acessado por http (sem TLS) no Minikube. Com "true", o navegador
+  # nao enviaria o cookie de login por http e ninguem conseguiria entrar.
+  COOKIE_SECURE: "false"

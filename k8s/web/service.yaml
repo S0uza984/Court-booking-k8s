@@ -1,0 +1,15 @@
+# Nome fixo para os 3 pods do site. O Ingress encaminha para "web:3000",
+# e o Service conhece os IPs dos pods prontos (readiness probe passando).
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: court-booking
+spec:
+  # ClusterIP: so dentro do cluster. Quem expoe o site para fora e o Ingress.
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - port: 3000
+      targetPort: 3000

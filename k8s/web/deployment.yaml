@@ -1,0 +1,48 @@
+# Site (Next.js): 3 pods identicos da mesma imagem, balanceados pelo Ingress.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: court-booking
+spec:
+  # 3 copias do site. Funciona porque o site nao guarda estado: a sessao e um
+  # JWT no cookie, entao qualquer pod consegue atender qualquer usuario.
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: court-booking-web:local
+          # Usa so a imagem ja carregada no Minikube (minikube image load).
+          # Sem isso, o Kubernetes tentaria baixar a imagem da internet e falharia.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          # Todas as chaves do ConfigMap e do Secret viram variaveis de ambiente.
+          envFrom:
+            - configMapRef:
+                name: web-config
+            - secretRef:
+                name: app-secrets
+          # Pronto para receber trafego? Enquanto falhar, o pod sai do
+          # balanceamento, mas nao e reiniciado.
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          # Ainda esta vivo? Se falhar 3 vezes seguidas, o pod e reiniciado.
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
