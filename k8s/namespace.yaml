@@ -1,0 +1,6 @@
+# Agrupa todos os objetos do projeto, separados dos pods do sistema
+# (kube-system, ingress-nginx). Apagar a namespace apaga o projeto inteiro.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: court-booking
