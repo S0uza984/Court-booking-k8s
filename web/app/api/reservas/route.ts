@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
 import { lerSessao } from "@/lib/sessao";
+import { calcularHoraFim } from "@/lib/reserva";
 
 // ==========================================
 // GET: Retorna os horários já ocupados
@@ -38,7 +39,6 @@ export async function GET(requisicao: Request) {
 // POST: Cria uma nova reserva
 // ==========================================
 export async function POST(requisicao: Request) {
-  // Só permite reservar se estiver logado
   const sessao = await lerSessao();
   if (!sessao) {
     return NextResponse.json({ erro: "Não autorizado" }, { status: 401 });
@@ -49,30 +49,42 @@ export async function POST(requisicao: Request) {
     const { quadraId, data, horaInicio } = corpo;
 
     if (!quadraId || !data || !horaInicio) {
-      return NextResponse.json({ erro: "Dados incompletos (quadraId, data, horaInicio)" }, { status: 400 });
+      return NextResponse.json(
+        { erro: "Dados incompletos (quadraId, data, horaInicio)" },
+        { status: 400 }
+      );
     }
 
-    // Calcula a hora de fim (adicionando 1 hora)
-    const horaInicioNum = parseInt(horaInicio.split(":")[0]);
-    const horaFim = `${(horaInicioNum + 1).toString().padStart(2, "0")}:00:00`;
+    const horaFim = calcularHoraFim(horaInicio);
+    if (!horaFim) {
+      return NextResponse.json(
+        { erro: "Horário de início inválido ou fora do horário de funcionamento." },
+        { status: 400 }
+      );
+    }
 
-    // Tenta inserir no banco com status padrão 'confirmada'
     const [resultado] = await pool.execute<ResultSetHeader>(
       `INSERT INTO reserva (usuario_id, quadra_id, data_reserva, hora_inicio, hora_fim, status)
        VALUES (?, ?, ?, ?, ?, 'confirmada')`,
       [sessao.id, quadraId, data, horaInicio, horaFim]
     );
 
-    return NextResponse.json({ 
-      mensagem: "Reserva criada com sucesso!", 
-      id: resultado.insertId 
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        mensagem: "Reserva criada com sucesso!",
+        id: resultado.insertId,
+      },
+      { status: 201 }
+    );
   } catch (erro: unknown) {
-    // Código 1062 é a trava do seu banco de dados para a UNIQUE KEY (quadra_id, horario_ocupado, hora_inicio)
-    if (typeof erro === "object" && erro !== null && "errno" in erro && (erro as { errno: number }).errno === 1062) {
+    if (
+      typeof erro === "object" &&
+      erro !== null &&
+      "errno" in erro &&
+      (erro as { errno: number }).errno === 1062
+    ) {
       return NextResponse.json(
-        { erro: "Este horário acabou de ser reservado por outra pessoa." }, 
+        { erro: "Este horário acabou de ser reservado por outra pessoa." },
         { status: 409 }
       );
     }
