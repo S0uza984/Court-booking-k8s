@@ -1,0 +1,16 @@
+# Pedido de disco para o MySQL. Os dados ficam aqui, fora do container,
+# e sobrevivem quando o pod e apagado ou recriado.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data
+  namespace: court-booking
+spec:
+  # O disco e montado por um unico no por vez (o MySQL tem um so pod).
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # Sem storageClassName: usa a classe padrao do cluster. No Minikube e a
+  # "standard", que cria o disco como uma pasta dentro do no.

@@ -1,11 +1,8 @@
--- Projeto 1 - Computacao em Nuvem / PUC-Campinas
--- Sistema de reserva de quadras: criacao do banco e das tabelas.
-
-CREATE DATABASE IF NOT EXISTS clube_reservas
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_0900_ai_ci;
-
-USE clube_reservas;
+-- Sistema de reserva de quadras: criacao das tabelas.
+--
+-- Nao cria nem seleciona um banco: roda dentro do banco que ja estiver em uso.
+-- No Kubernetes, a imagem do MySQL executa este arquivo no banco definido por
+-- MYSQL_DATABASE (vindo de DB_NAME no Secret), entao o nome nao fica fixo aqui.
 
 
 -- Clientes do clube e administradores.

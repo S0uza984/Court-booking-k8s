@@ -1,0 +1,23 @@
+# Porta de entrada do site. O NGINX Ingress Controller (addon "ingress" do
+# Minikube) le esta regra e passa a encaminhar as requisicoes de fora para o
+# Service web, distribuindo entre os 3 pods.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: court-booking
+spec:
+  # Qual controller deve aplicar esta regra: o NGINX.
+  ingressClassName: nginx
+  rules:
+    # Sem "host": vale para qualquer endereco (127.0.0.1 via minikube tunnel).
+    - http:
+        paths:
+          # Tudo que comeca com "/" (ou seja, o site inteiro) vai para web:3000.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 3000

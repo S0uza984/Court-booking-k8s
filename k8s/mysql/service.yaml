@@ -1,0 +1,16 @@
+# Nome fixo para o banco dentro do cluster. O site conecta em "mysql:3306"
+# e o Service encaminha para o pod atual, mesmo que o IP dele mude.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: court-booking
+spec:
+  # ClusterIP: acessivel so de dentro do cluster. O banco nao fica exposto.
+  type: ClusterIP
+  # Encaminha para os pods com a label app=mysql (a mesma do Deployment).
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
