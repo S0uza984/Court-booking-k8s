@@ -12,7 +12,7 @@ function criarPool(): mysql.Pool {
 
   if (!DB_HOST || !DB_NAME || !DB_USER || !DB_PASSWORD) {
     throw new Error(
-      "Variaveis de banco ausentes. Confira DB_HOST, DB_NAME, DB_USER e DB_PASSWORD no .env.local",
+      "Variaveis de banco ausentes. Confira DB_HOST, DB_NAME, DB_USER e DB_PASSWORD.",
     );
   }
 
@@ -30,8 +30,21 @@ function criarPool(): mysql.Pool {
   });
 }
 
-export const pool: mysql.Pool = globalParaPool.poolMySql ?? criarPool();
-
-if (process.env.NODE_ENV !== "production") {
-  globalParaPool.poolMySql = pool;
+// Cria o pool so no primeiro uso (lazy). Importar este arquivo nao conecta em
+// nada: durante o `next build` (dentro do docker build) nao existe banco nem
+// variaveis de ambiente, e criar o pool na importacao quebraria o build.
+export function obterPool(): mysql.Pool {
+  if (!globalParaPool.poolMySql) {
+    globalParaPool.poolMySql = criarPool();
+  }
+  return globalParaPool.poolMySql;
 }
+
+// Mantem a interface antiga: as rotas continuam chamando `pool.execute(...)`,
+// mas o pool de verdade so e criado na primeira consulta.
+export const pool = {
+  execute: ((...args: unknown[]) => {
+    const real = obterPool();
+    return (real.execute as (...a: unknown[]) => unknown).apply(real, args);
+  }) as mysql.Pool["execute"],
+};

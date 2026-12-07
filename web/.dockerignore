@@ -1,0 +1,17 @@
+# Instalados e gerados dentro do proprio build; os da maquina local
+# (Windows ou da antiga VM) nao servem dentro do container Linux.
+node_modules
+.next
+*.tsbuildinfo
+
+# Senhas nunca entram na imagem: chegam no pod pelo Secret do Kubernetes.
+.env*
+
+# Nao fazem parte do site.
+tests
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
+CLAUDE.md
+npm-debug.log*
