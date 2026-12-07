@@ -1,0 +1,71 @@
+# Banco de dados: 1 pod com MySQL 8, dados no PVC mysql-data.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: court-booking
+spec:
+  replicas: 1
+  # Recreate: numa atualizacao, apaga o pod antigo ANTES de criar o novo.
+  # O disco e ReadWriteOnce e dois MySQL nao podem usar os mesmos arquivos.
+  strategy:
+    type: Recreate
+  # Quais pods pertencem a este Deployment: os que tem a label app=mysql.
+  selector:
+    matchLabels:
+      app: mysql
+  # Molde de cada pod que o Deployment cria.
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          # A imagem do MySQL espera estes nomes. Os valores vem do Secret,
+          # das mesmas chaves que o site usa para conectar.
+          env:
+            - name: MYSQL_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_NAME
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_USER
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: MYSQL_ROOT_PASSWORD
+          volumeMounts:
+            # Onde o MySQL grava os dados: o disco do PVC.
+            - name: dados
+              mountPath: /var/lib/mysql
+            # Scripts que o MySQL roda na primeira inicializacao (disco vazio).
+            - name: scripts-iniciais
+              mountPath: /docker-entrypoint-initdb.d
+          # So recebe trafego quando a porta 3306 aceita conexoes. Durante a
+          # primeira inicializacao (criando tabelas) a porta fica fechada.
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: dados
+          persistentVolumeClaim:
+            claimName: mysql-data
+        - name: scripts-iniciais
+          configMap:
+            name: mysql-init

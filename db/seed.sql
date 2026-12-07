@@ -1,7 +1,7 @@
--- Projeto 01 - Computacao em Nuvem / PUC-Campinas
 -- Carga inicial do banco: administrador, clientes de exemplo e quadras.
 --
--- Executado por vagrant up, depois do schema.sql.
+-- Executado na primeira inicializacao do MySQL, depois do schema.sql,
+-- no mesmo banco (sem USE: o banco e escolhido por quem executa o arquivo).
 -- Usa INSERT IGNORE para poder ser reaplicado: se o registro ja existe
 -- (email e nome da quadra sao UNIQUE), a linha e ignorada em vez de dar erro.
 --
@@ -9,8 +9,6 @@
 --   admin@example.com       /  admin12345   (administrador)
 --   ana.souza@example.com   /  cliente123   (cliente)
 --   bruno.lima@example.com  /  cliente123   (cliente)
-
-USE clube_reservas;
 
 INSERT IGNORE INTO usuario (nome, email, senha_hash, telefone, papel) VALUES
   ('Administrador do Clube', 'admin@example.com',
