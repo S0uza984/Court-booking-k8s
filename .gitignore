@@ -1,3 +1,5 @@
 .env
 *.log
 web/.env.local
+node_modules/
+

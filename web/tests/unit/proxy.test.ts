@@ -43,7 +43,8 @@ describe("proxy", () => {
       // Verifica se o cookie inválido foi removido na resposta
       const cookieRemovido = res.cookies.get(COOKIE_SESSAO);
       expect(cookieRemovido?.value).toBe("");
-      expect(cookieRemovido?.expires?.getTime()).toBe(0);
+      expect(cookieRemovido?.expires).toBeDefined();
+      expect(new Date(cookieRemovido!.expires!).getTime()).toBe(0);
     });
 
     it("não chama verificarToken se não houver cookie na requisição", async () => {
