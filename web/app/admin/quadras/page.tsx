@@ -72,9 +72,33 @@ export default function AdminQuadrasPage() {
     }                                                                                                                          
   }                                                                                                                            
                                                                                                                                 
-  useEffect(() => {                                                                                                            
-    carregarQuadras();                                                                                                         
-  }, []);                                                                                                                      
+  useEffect(() => {
+    let ativo = true;
+
+    fetch("/api/admin/quadras")
+      .then((res) => {
+        if (!res.ok) throw new Error("Não foi possível carregar as quadras.");
+        return res.json();
+      })
+      .then((dados: Quadra[]) => {
+        if (ativo) {
+          setErro(null);
+          setQuadras(dados);
+        }
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setErro(e instanceof Error ? e.message : "Falha ao carregar.");
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
                                                                                                                                 
   const quadrasFiltradas = quadras.filter((quadra) => {                                                                        
     const bateNome = quadra.nome                                                                                               

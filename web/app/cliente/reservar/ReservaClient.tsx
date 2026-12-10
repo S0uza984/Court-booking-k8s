@@ -11,7 +11,7 @@ interface Quadra {
   valor_hora: number;
 }
 
-export default function ReservaClient({ quadras, usuarioId }: { quadras: Quadra[]; usuarioId: number }) {
+export default function ReservaClient({ quadras }: { quadras: Quadra[]; usuarioId: number }) {
   const [quadraSelecionada, setQuadraSelecionada] = useState<Quadra | null>(null);
   const [dataSelecionada, setDataSelecionada] = useState<string>("");
   const [horariosOcupados, setHorariosOcupados] = useState<string[]>([]);
@@ -46,20 +46,25 @@ export default function ReservaClient({ quadras, usuarioId }: { quadras: Quadra[
                 const erro = await res.json();
                 alert(erro.erro || "Erro ao fazer reserva.");
             }
-            } catch (error) {
+            } catch {
                 alert("Erro de conexão ao tentar reservar.");
             }
      };
 
   // Busca os horários ocupados sempre que a data ou a quadra mudarem
   useEffect(() => {
-    if (quadraSelecionada && dataSelecionada) {
-      setHorarioEscolhido(""); // Reseta o horário ao mudar de dia
-      fetch(`/api/reservas?quadraId=${quadraSelecionada.id}&data=${dataSelecionada}`)
-        .then((res) => res.json())
-        .then((data) => setHorariosOcupados(data.ocupados))
-        .catch(console.error);
-    }
+    if (!quadraSelecionada || !dataSelecionada) return;
+    let ativo = true;
+    fetch(`/api/reservas?quadraId=${quadraSelecionada.id}&data=${dataSelecionada}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (ativo) setHorariosOcupados(data.ocupados);
+      })
+      .catch(console.error);
+
+    return () => {
+      ativo = false;
+    };
   }, [quadraSelecionada, dataSelecionada]);
 
   const formatarMoeda = (valor: number) => 
@@ -77,6 +82,7 @@ export default function ReservaClient({ quadras, usuarioId }: { quadras: Quadra[
               onClick={() => {
                 setQuadraSelecionada(quadra);
                 setDataSelecionada("");
+                setHorarioEscolhido("");
               }}
               className={`cursor-pointer rounded-xl border p-4 transition-all ${
                 quadraSelecionada?.id === quadra.id
@@ -116,7 +122,10 @@ export default function ReservaClient({ quadras, usuarioId }: { quadras: Quadra[
                 type="date"
                 min={new Date().toISOString().split("T")[0]} // Impede datas passadas
                 value={dataSelecionada}
-                onChange={(e) => setDataSelecionada(e.target.value)}
+                onChange={(e) => {
+                  setDataSelecionada(e.target.value);
+                  setHorarioEscolhido("");
+                }}
                 className="w-full rounded-md border border-gray-300 p-2.5 text-gray-900 focus:border-blue-600 focus:ring-blue-600"
               />
             </div>

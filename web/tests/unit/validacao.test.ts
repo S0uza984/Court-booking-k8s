@@ -14,7 +14,11 @@ describe("validarCadastro", () => {
   });
 
   it("aceita cadastro sem telefone (campo opcional)", () => {
-    const { telefone: _, ...semTelefone } = dadosValidos;
+    const semTelefone = {
+      nome: dadosValidos.nome,
+      email: dadosValidos.email,
+      senha: dadosValidos.senha,
+    };
     expect(validarCadastro(semTelefone)).toBeNull();
   });
 

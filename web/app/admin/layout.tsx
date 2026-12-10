@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BotaoSair } from "@/components/botao-sair";
 import { AdminNav } from "@/components/admin-nav";                                                                             
