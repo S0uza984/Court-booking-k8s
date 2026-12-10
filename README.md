@@ -1,70 +1,75 @@
-# Court Booking — Projeto 3 de Computação em Nuvem
+# Court Booking — Cloud Computing Project 3
 
-Aplicação web para reserva de quadras esportivas executada em containers no **Minikube**, com balanceamento de carga via **NGINX Ingress Controller** e suítes de testes **unitários**, **de integração** e **end-to-end (E2E)**.
+[![CI](https://github.com/S0uza984/Court-booking-k8s/actions/workflows/ci.yml/badge.svg)](https://github.com/S0uza984/Court-booking-k8s/actions/workflows/ci.yml)
 
-Desenvolvido para a disciplina de Computação em Nuvem da PUC-Campinas (Escola Politécnica, 2026).
+Sports court booking web application running in containers on **Minikube**, with load balancing via **NGINX Ingress Controller**, automated **unit**, **integration**, and **end-to-end (E2E)** test suites, and a **GitHub Actions** CI pipeline.
 
----
-
-## Objetivos
-
-- Executar a aplicação em containers orquestrados pelo **Minikube**
-- Deployment do front-end/web com **3 pods**, balanceados por um **NGINX Ingress Controller**
-- Banco de dados **MySQL 8** em **1 pod** com armazenamento persistente (PVC)
-- Pelo menos **7 testes unitários**, **3 testes de integração** e **2 testes E2E**
-- Pipeline de CI no GitHub Actions disparado em cada push e pull request para `main`
-
-## Stack
-
-Next.js 16, Node.js 22, MySQL 8, Docker, Kubernetes (Minikube), NGINX Ingress Controller, Vitest e Playwright.
+Developed for the Cloud Computing course at PUC-Campinas (Escola Politécnica, 2026).
 
 ---
 
-## Estrutura do repositório
+## Objectives
+
+- Run the application in containers orchestrated by **Minikube**
+- Web/front-end Deployment with **3 pods**, load-balanced by an **NGINX Ingress Controller**
+- **MySQL 8** database running in **1 pod** with persistent storage (PVC)
+- At least **7 unit tests**, **3 integration tests**, and **2 E2E tests**
+- **GitHub Actions** CI pipeline triggered on every push and pull request to `main`
+
+## Tech Stack
+
+Next.js 16, Node.js 22, MySQL 8, Docker, Kubernetes (Minikube), NGINX Ingress Controller, ESLint, Vitest, Playwright, and GitHub Actions.
+
+---
+
+## Repository Structure
 
 ```text
 Court-booking-k8s/
+├── .github/
+│   └── workflows/
+│       └── ci.yml        # CI pipeline: lint, unit, integration (MySQL) & E2E (Minikube)
 ├── db/
-│   ├── schema.sql        # tabelas: usuario, quadra, reserva
-│   └── seed.sql          # carga inicial: admin, clientes e quadras
+│   ├── schema.sql        # tables: usuario, quadra, reserva
+│   └── seed.sql          # initial data: admin, clients, and courts
 ├── k8s/
-│   ├── .env.example      # modelo das variáveis para o Secret app-secrets
-│   ├── namespace.yaml    # namespace court-booking
-│   ├── mysql/            # PVC, Service e Deployment do MySQL (1 pod)
-│   └── web/              # ConfigMap, Service, Deployment (3 pods) e Ingress NGINX
-└── web/                  # aplicação Next.js
-    ├── app/              # páginas e rotas de API (incluindo /api/health)
+│   ├── .env.example      # template environment variables for Secret app-secrets
+│   ├── namespace.yaml    # court-booking namespace
+│   ├── mysql/            # MySQL PVC, Service, and Deployment (1 pod)
+│   └── web/              # ConfigMap, Service, Deployment (3 pods), and NGINX Ingress
+└── web/                  # Next.js application
+    ├── app/              # pages and API routes (including /api/health)
     ├── components/
-    ├── lib/              # pool MySQL, sessão JWT, validações e regras de reserva
-    ├── proxy.ts          # proteção de rotas por sessão e papel
-    ├── Dockerfile        # build multi-stage (output standalone)
+    ├── lib/              # MySQL pool, JWT session, validations, and booking rules
+    ├── proxy.ts          # route protection by session and user role
+    ├── Dockerfile        # multi-stage build (standalone output)
     └── tests/
-        ├── unit/         # 25 testes unitários (Vitest)
-        ├── integration/  # 3 arquivos / 9 cenários com MySQL real (Vitest)
-        └── e2e/          # 2 fluxos ponta a ponta (Playwright)
+        ├── unit/         # 25 unit tests across 4 files (Vitest)
+        ├── integration/  # 9 scenarios across 3 files with real MySQL (Vitest)
+        └── e2e/          # 2 end-to-end flows (Playwright)
 ```
 
 ---
 
-## Contas de teste
+## Test Accounts
 
-Criadas automaticamente por `db/seed.sql`:
+Automatically seeded by `db/seed.sql`:
 
-| Papel | E-mail | Senha |
+| Role | Email | Password |
 |---|---|---|
 | Admin | `admin@example.com` | `admin12345` |
-| Cliente | `ana.souza@example.com` | `cliente123` |
-| Cliente | `bruno.lima@example.com` | `cliente123` |
+| Client | `ana.souza@example.com` | `cliente123` |
+| Client | `bruno.lima@example.com` | `cliente123` |
 
-*Credenciais apenas de desenvolvimento: as senhas são armazenadas com hash bcrypt e `example.com` é um domínio reservado (RFC 2606).*
+*Development-only credentials: passwords are stored as bcrypt hashes and `example.com` is a reserved domain (RFC 2606).*
 
 ---
 
-## Pré-requisitos e instalação
+## Prerequisites and Setup
 
-Ferramentas necessárias: **Node.js 22+**, **Docker**, **Minikube** e **kubectl**.
+Required tools: **Node.js 22+**, **Docker**, **Minikube**, and **kubectl**.
 
-A partir da **raiz do repositório**, instale as dependências da aplicação e o navegador Chromium do Playwright (apenas na primeira vez ou após atualizar pacotes):
+From the **repository root**, install the application dependencies and Playwright's Chromium browser (only needed the first time or after updating packages):
 
 ```bash
 cd web
@@ -75,23 +80,24 @@ cd ..
 
 ---
 
-## 1. Testes unitários
+## 1. Lint & Unit Tests
 
-Validam sessão JWT, middleware de proteção de rotas (`proxy.ts`), cálculo de horário de reserva e validação de cadastro, de forma isolada (sem banco nem cluster). Documentação detalhada em [`web/tests/unit/TESTES_UNITARIOS.md`](web/tests/unit/TESTES_UNITARIOS.md).
+Unit tests validate JWT session handling, route-protection middleware (`proxy.ts`), booking end-time calculation, and registration validation in isolation (no database or cluster required). Detailed documentation is available in [`web/tests/unit/TESTES_UNITARIOS.md`](web/tests/unit/TESTES_UNITARIOS.md).
 
 ```bash
 cd web
+npm run lint
 npm run test:unit
 cd ..
 ```
 
 ---
 
-## 2. Testes de integração
+## 2. Integration Tests
 
-Validam a integração entre os Route Handlers do Next.js, `bcryptjs`, JWT e o **MySQL 8 real** (incluindo unicidade `errno 1062`, coluna gerada `horario_ocupado` e chave estrangeira `errno 1451`). Documentação detalhada em [`web/tests/integration/TESTES_INTEGRACAO.md`](web/tests/integration/TESTES_INTEGRACAO.md).
+Integration tests validate the interaction between Next.js Route Handlers, `bcryptjs`, JWT, and a **real MySQL 8** instance (including uniqueness constraints `errno 1062`, the generated column `horario_ocupado`, and foreign key protection `errno 1451`). Detailed documentation is available in [`web/tests/integration/TESTES_INTEGRACAO.md`](web/tests/integration/TESTES_INTEGRACAO.md).
 
-1. Suba um container temporário do MySQL 8 com as credenciais padrão de `web/vitest.integration.config.ts`:
+1. Start a temporary MySQL 8 container using the default credentials from `web/vitest.integration.config.ts`:
 
 ```bash
 docker run -d \
@@ -102,7 +108,7 @@ docker run -d \
   mysql:8.0
 ```
 
-2. Aguarde o MySQL aceitar conexões:
+2. Wait for MySQL to accept connections:
 
 ```bash
 until docker exec mysql-court-test mysqladmin ping -h 127.0.0.1 -uroot -proot --silent; do
@@ -110,7 +116,7 @@ until docker exec mysql-court-test mysqladmin ping -h 127.0.0.1 -uroot -proot --
 done
 ```
 
-3. Execute os testes de integração (o setup cria as tabelas de `db/schema.sql` automaticamente e limpa os registros de teste ao final):
+3. Run the integration tests (the test setup automatically applies `db/schema.sql` and cleans up test records afterward):
 
 ```bash
 cd web
@@ -118,9 +124,9 @@ npm run test:integration
 cd ..
 ```
 
-*(Para rodar um único arquivo: `npm run test:integration -- tests/integration/autenticacao.test.ts`, `reservas.test.ts` ou `quadras.test.ts`.)*
+*(To run a single test file: `npm run test:integration -- tests/integration/autenticacao.test.ts`, `reservas.test.ts`, or `quadras.test.ts`.)*
 
-4. Ao terminar, remova o container temporário:
+4. Remove the temporary container when done:
 
 ```bash
 docker rm -f mysql-court-test
@@ -128,33 +134,33 @@ docker rm -f mysql-court-test
 
 ---
 
-## 3. Ambiente Kubernetes no Minikube
+## 3. Kubernetes Environment on Minikube
 
-Execute todos os comandos abaixo a partir da **raiz do repositório**.
+Run all commands below from the **repository root**.
 
-### 3.1 Iniciar Minikube e habilitar o NGINX Ingress
+### 3.1 Start Minikube and enable NGINX Ingress
 
 ```bash
 minikube start --driver=docker
 minikube addons enable ingress
 ```
 
-### 3.2 Construir a imagem Docker e carregar no Minikube
+### 3.2 Build the Docker image and load it into Minikube
 
 ```bash
 docker build -t court-booking-web:local web
 minikube image load court-booking-web:local --overwrite
 ```
 
-### 3.3 Criar Namespace, Secret e ConfigMap de inicialização do MySQL
+### 3.3 Create Namespace, Secret, and MySQL initialization ConfigMap
 
-Se ainda não criou o arquivo de segredos local, copie o modelo e edite as senhas (`k8s/.env` é ignorado pelo Git):
+If you have not created your local secrets file yet, copy the template and update the passwords (`k8s/.env` is ignored by Git):
 
 ```bash
 cp k8s/.env.example k8s/.env
 ```
 
-Crie o namespace, o Secret `app-secrets` e o ConfigMap `mysql-init` (os prefixos `01-` e `02-` garantem que o schema seja executado antes do seed):
+Create the namespace, the `app-secrets` Secret, and the `mysql-init` ConfigMap (the `01-` and `02-` prefixes ensure the schema runs before the seed):
 
 ```bash
 kubectl apply -f k8s/namespace.yaml
@@ -167,7 +173,7 @@ kubectl create configmap mysql-init -n court-booking \
   --from-file=02-seed.sql=db/seed.sql
 ```
 
-### 3.4 Aplicar todos os manifestos e aguardar os pods
+### 3.4 Apply all manifests and wait for the pods
 
 ```bash
 kubectl apply -f k8s/ -R
@@ -176,70 +182,70 @@ kubectl rollout status deployment/web -n court-booking
 kubectl get pods -n court-booking
 ```
 
-Você deve ver **1 pod `mysql`** e **3 pods `web`**, todos `1/1 Running`.
+You should see **1 `mysql` pod** and **3 `web` pods**, all in `1/1 Running` status.
 
-### 3.5 Acessar o site e validar balanceamento + auto-recuperação
+### 3.5 Access the app and verify load balancing + self-healing
 
-- **No Linux (driver `docker`):** o Ingress normalmente já responde direto no IP do Minikube (`minikube ip`, em geral `http://192.168.49.2`).
-- **No Windows / macOS (ou se preferir usar `http://127.0.0.1`):** mantenha `minikube tunnel` aberto em um segundo terminal.
+- **On Linux (`docker` driver):** the Ingress is typically reachable directly at the Minikube IP (`minikube ip`, usually `http://192.168.49.2`).
+- **On Windows / macOS (or if you prefer `http://127.0.0.1`):** keep `minikube tunnel` running in a second terminal.
 
-#### Testar o balanceamento de carga entre os 3 pods
+#### Test load balancing across the 3 pods
 
-Usando o IP do Minikube (Linux):
+Using the Minikube IP (Linux):
 ```bash
 MINIKUBE_IP=$(minikube ip)
 for i in {1..6}; do curl -s "http://$MINIKUBE_IP/api/health"; echo; done
 ```
 
-Ou usando `minikube tunnel` (`http://127.0.0.1`):
+Or using `minikube tunnel` (`http://127.0.0.1`):
 ```bash
 for i in {1..6}; do curl -s http://127.0.0.1/api/health; echo; done
 ```
 
-As respostas `{"status":"ok","pod":"web-..."}` alternam entre os 3 pods.
+The responses `{"status":"ok","pod":"web-..."}` alternate across the 3 pods.
 
-#### Testar auto-recuperação (*self-healing*)
+#### Test self-healing
 
-Apague qualquer um dos pods `web` e veja o Deployment criar um novo automaticamente:
+Delete any of the `web` pods and watch the Deployment automatically spin up a replacement:
 
 ```bash
-kubectl delete pod <nome-do-pod-web> -n court-booking
+kubectl delete pod <web-pod-name> -n court-booking
 kubectl get pods -n court-booking
 ```
 
-### 3.6 Comandos úteis do cluster
+### 3.6 Useful cluster commands
 
-- **Atualizar os pods após alterar o código em `web/`:**
+- **Update pods after changing code in `web/`:**
   ```bash
   docker build -t court-booking-web:local web
   minikube image load court-booking-web:local --overwrite
   kubectl rollout restart deployment/web -n court-booking
   kubectl rollout status deployment/web -n court-booking
   ```
-- **Resetar completamente o ambiente (incluindo banco de dados):**
+- **Completely reset the environment (including the database):**
   ```bash
   kubectl delete namespace court-booking
   ```
-- **Parar o Minikube ao finalizar:**
+- **Stop Minikube when finished:**
   ```bash
   minikube stop
   ```
 
 ---
 
-## 4. Testes End-to-End (E2E)
+## 4. End-to-End (E2E) Tests
 
-Simulam a navegação real no Chromium via Playwright contra a aplicação servida pelo Ingress no Minikube (fluxo completo de reserva do cliente e bloqueio de cliente em `/admin` + acesso do administrador ao dashboard). Documentação detalhada em [`web/tests/e2e/TESTES_E2E.md`](web/tests/e2e/TESTES_E2E.md).
+E2E tests simulate real user navigation in Chromium via Playwright against the application served through the NGINX Ingress on Minikube (full client booking flow, plus blocking a client from `/admin` and verifying administrator dashboard access). Detailed documentation is available in [`web/tests/e2e/TESTES_E2E.md`](web/tests/e2e/TESTES_E2E.md).
 
-Com o ambiente do passo 3 rodando:
+With the Minikube environment from step 3 running:
 
-- **Acessando direto pelo IP do Minikube** (padrão `http://192.168.49.2` em `web/playwright.config.ts`):
+- **Directly via the Minikube IP** (defaults to `http://192.168.49.2` in `web/playwright.config.ts`):
   ```bash
   cd web
   PLAYWRIGHT_BASE_URL="http://$(minikube ip)" npm run test:e2e
   cd ..
   ```
-- **Ou via `minikube tunnel` (`http://127.0.0.1`):**
+- **Or via `minikube tunnel` (`http://127.0.0.1`):**
   ```bash
   cd web
   PLAYWRIGHT_BASE_URL=http://127.0.0.1 npm run test:e2e
@@ -248,11 +254,27 @@ Com o ambiente do passo 3 rodando:
 
 ---
 
+## 5. CI Pipeline (GitHub Actions)
+
+The CI workflow is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and runs automatically on every **push** and **pull request** targeting `main`.
+
+It runs three parallel jobs on `ubuntu-latest` with Node.js 22:
+
+| Job | Description |
+|---|---|
+| **`unit`** (*Lint & Unit Tests*) | Installs dependencies (`npm ci`), runs ESLint (`npm run lint`), and executes the 25 Vitest unit tests (`npm run test:unit`). |
+| **`integration`** (*Integration Tests — MySQL*) | Provisions a `mysql:8.0` service container with health checks and runs the 9 Vitest integration scenarios (`npm run test:integration`) against the real database. |
+| **`e2e`** (*E2E Tests — Minikube + Ingress*) | Starts a Minikube cluster (`docker` driver), enables the NGINX Ingress addon, builds and loads `court-booking-web:local`, applies all Kubernetes manifests (Namespace, Secret, `mysql-init` ConfigMap, MySQL, 3 Web pods, and Ingress), waits for `/api/health` and `/login` to respond, and runs the Playwright E2E suite (`npm run test:e2e`). |
+
+If the `e2e` job fails, the workflow automatically prints Kubernetes cluster diagnostics (pods, services, ingress, and container logs) and uploads the HTML `playwright-report` artifact (retained for 7 days) for debugging.
+
+---
+
 ## Status
 
-- [x] Containerizar a aplicação (`web/Dockerfile`, `output: "standalone"`, `/api/health`)
-- [x] Manifestos Kubernetes (3 réplicas `web`, MySQL em 1 pod com PVC, NGINX Ingress)
-- [x] Testes unitários (25 testes — mínimo: 7)
-- [x] Testes de integração (9 cenários — mínimo: 3)
-- [x] Testes E2E (2 fluxos — mínimo: 2)
-- [ ] Workflow do GitHub Actions em push e pull request para `main`
+- [x] Containerize the application (`web/Dockerfile`, `output: "standalone"`, `/api/health`)
+- [x] Kubernetes manifests (3 `web` replicas, MySQL in 1 pod with PVC, NGINX Ingress)
+- [x] Unit tests (25 tests — minimum: 7)
+- [x] Integration tests (9 scenarios — minimum: 3)
+- [x] E2E tests (2 flows — minimum: 2)
+- [x] GitHub Actions CI workflow on push and pull request to `main`
