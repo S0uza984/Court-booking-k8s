@@ -94,8 +94,37 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    carregarEstatisticas(dataSelecionada);
-  }, [dataSelecionada, carregarEstatisticas]);
+    let ativo = true;
+    const url = dataSelecionada
+      ? `/api/admin/estatisticas?data=${dataSelecionada}`
+      : "/api/admin/estatisticas";
+
+    fetch(url)
+      .then((resposta) => {
+        if (!resposta.ok) {
+          throw new Error("Falha ao obter dados estatísticos.");
+        }
+        return resposta.json();
+      })
+      .then((json: DadosEstatisticas) => {
+        if (ativo) {
+          setErro(null);
+          setDados(json);
+        }
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setErro(e instanceof Error ? e.message : "Erro desconhecido");
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [dataSelecionada]);
 
   if (carregando && !dados) {
     return (
